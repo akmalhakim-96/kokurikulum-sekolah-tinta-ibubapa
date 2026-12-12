@@ -1,0 +1,37 @@
+# Bina portal setiap kali main dikemas kini dan letak fail siap ke branch gh-pages.
+# Settings > Pages > Source: Deploy from a branch > gh-pages / (root)
+# Repo Variable VITE_APPS_SCRIPT_URL = URL Web App Apps Script yang sama dengan app utama (/exec).
+name: Terbit portal ibu bapa
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run test
+      - run: bun run build
+        env:
+          VITE_APPS_SCRIPT_URL: ${{ vars.VITE_APPS_SCRIPT_URL }}
+      - name: Terbitkan ke branch gh-pages
+        run: |
+          cd dist
+          touch .nojekyll
+          echo "ibubapa.sekolahtinta.my" > CNAME
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Terbit dari ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages

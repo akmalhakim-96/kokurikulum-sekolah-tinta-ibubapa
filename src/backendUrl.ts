@@ -1,0 +1,22 @@
+// URL Web App Apps Script yang SAMA dengan app utama (berakhir /exec).
+// Dibina dari repo Variable VITE_APPS_SCRIPT_URL, atau sekali guna: ?apps_script=<URL>.
+const URL_STORAGE_KEY = 'tinta_apps_script_url';
+
+try {
+  const fromQuery = new URLSearchParams(window.location.search).get('apps_script');
+  if (fromQuery && /^https:\/\/script\.google\.com\//.test(fromQuery)) {
+    localStorage.setItem(URL_STORAGE_KEY, fromQuery);
+  }
+} catch {
+  // tiada window (ujian)
+}
+
+export function getBackendUrl(): string {
+  const fromEnv = (import.meta as any).env?.VITE_APPS_SCRIPT_URL as string | undefined;
+  if (fromEnv) return fromEnv;
+  try {
+    return localStorage.getItem(URL_STORAGE_KEY) || '';
+  } catch {
+    return '';
+  }
+}
