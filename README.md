@@ -18,7 +18,7 @@ Laman ini tidak menyimpan data sendiri. Semua melalui Apps Script dalam repo
 ## Persediaan
 
 - Settings > Pages > Source: **Deploy from a branch**, branch **gh-pages**, **/ (root)**.
-  Custom domain: `ibubapa.sekolahtinta.my` (rekod DNS **CNAME** `ibubapa` →
+  Custom domain: `kokurikulumpajsk.sekolahtinta.my` (rekod DNS **CNAME** `kokurikulumpajsk` →
   `akmalhakim-96.github.io`). Untuk tukar domain, ubah baris CNAME dalam
   `.github/workflows/deploy.yml`.
 - Settings > Secrets and variables > Actions > Variables:
