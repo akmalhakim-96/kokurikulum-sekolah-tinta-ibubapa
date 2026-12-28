@@ -86,6 +86,11 @@ export interface RegistrationInput {
   studentId: string;
   parentName: string;
   relation: string;
+  email: string;
+}
+
+export function isEmail(v: string): boolean {
+  return v.length <= 120 && /^[^\s@<>",;:()]+@[^\s@<>",;:()]+\.[a-z]{2,}$/i.test(v);
 }
 
 export function validateRegistration(input: RegistrationInput): string[] {
@@ -93,6 +98,7 @@ export function validateRegistration(input: RegistrationInput): string[] {
   if (!input.studentId) errors.push('Sila cari dan pilih anak daripada senarai.');
   if (!input.parentName.trim()) errors.push('Sila isi nama anda.');
   if (!input.relation.trim()) errors.push('Sila pilih hubungan dengan anak.');
+  if (!isEmail(input.email.trim())) errors.push('Sila isi emel yang betul. Status semakan dihantar ke emel ini.');
   return errors;
 }
 

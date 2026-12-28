@@ -22,6 +22,7 @@ import {
   analyseDocuments,
   getParentData,
   loginParent,
+  notifySubmitted,
   searchStudents,
   submitParentAchievement,
 } from './parentBackend';
@@ -362,11 +363,12 @@ const SubmissionForm: React.FC<{ child: Child; onDone: () => void }> = ({ child,
   const [parentName, setParentName] = useState(() => localStorage.getItem('tinta_nama_ibubapa') || '');
   const [relation, setRelation] = useState(() => localStorage.getItem('tinta_hubungan_ibubapa') || '');
   const [phone, setPhone] = useState(() => localStorage.getItem('tinta_telefon_ibubapa') || '');
+  const [email, setEmail] = useState(() => localStorage.getItem('tinta_emel_ibubapa') || '');
   const [sijil, setSijil] = useState<PickedDoc | null>(null);
   const [surat, setSurat] = useState<PickedDoc | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
   const [busy, setBusy] = useState<'' | 'ai' | 'save'>('');
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState<'' | 'emel' | 'tanpa-emel'>('');
   const today = useMemo(() => todayLocalIso(), []);
 
   const onPickFile = async (f: File | null, set: (d: PickedDoc | null) => void) => {
@@ -387,7 +389,7 @@ const SubmissionForm: React.FC<{ child: Child; onDone: () => void }> = ({ child,
     const errs = validateSubmissionInput(
       { activityName, organizer, eventDate, participationLevel, participationType, achievement, hasCertificate: !!sijil, hasLetter: !!surat },
       today,
-    ).concat(validateRegistration({ studentId: String(child.id), parentName, relation }));
+    ).concat(validateRegistration({ studentId: String(child.id), parentName, relation, email }));
     setErrors(errs);
     if (errs.length || !sijil || !surat) return;
 
@@ -426,15 +428,17 @@ const SubmissionForm: React.FC<{ child: Child; onDone: () => void }> = ({ child,
     try {
       const strip = (d: PickedDoc): UploadDoc => ({ base64: d.base64, fileName: d.fileName, mimeType: d.mimeType });
       const by = `${parentName.trim()} (${relation}${phone.trim() ? ', ' + phone.trim() : ''})`;
-      await submitParentAchievement(buildSubmissionRow(claim, ai), strip(sijil), strip(surat), by);
+      const row = { ...buildSubmissionRow(claim, ai), 'EMEL IBU BAPA': email.trim() };
+      const saved = await submitParentAchievement(row, strip(sijil), strip(surat), by);
       try {
         localStorage.setItem('tinta_nama_ibubapa', parentName.trim());
         localStorage.setItem('tinta_hubungan_ibubapa', relation);
         localStorage.setItem('tinta_telefon_ibubapa', phone.trim());
+        localStorage.setItem('tinta_emel_ibubapa', email.trim());
       } catch {
         // abaikan
       }
-      setDone(true);
+      setDone((await notifySubmitted(saved.id)) ? 'emel' : 'tanpa-emel');
     } catch (err) {
       setErrors([(err as Error).message || 'Gagal menghantar. Sila cuba lagi.']);
     } finally {
@@ -449,6 +453,12 @@ const SubmissionForm: React.FC<{ child: Child; onDone: () => void }> = ({ child,
         <h2 className="font-black">Terima kasih, pencapaian telah dihantar</h2>
         <p className="text-sm text-slate-500">
           Penyelaras Kokurikulum akan menyemak sijil dan surat, kemudian menetapkan kategori dan markah yang layak.
+        </p>
+        <p className="text-sm font-bold text-slate-700">Status: menunggu kelulusan</p>
+        <p className="text-sm text-slate-500">
+          {done === 'emel'
+            ? `Emel pengesahan dihantar ke ${email.trim()}. Keputusan lulus atau ditolak juga akan dihantar ke emel ini. Semak folder Spam jika tidak nampak.`
+            : 'Emel pengesahan tidak dapat dihantar sekarang, tetapi pencapaian sudah disimpan. Semak status di portal ini.'}
         </p>
         <button onClick={onDone} className="bg-blue-600 text-white text-sm font-bold px-4 py-2 rounded-xl">
           Kembali
@@ -517,6 +527,9 @@ const SubmissionForm: React.FC<{ child: Child; onDone: () => void }> = ({ child,
             <option>IBU</option>
             <option>PENJAGA</option>
           </select>
+        </Field>
+        <Field label="Emel anda" hint="Status diterima, lulus atau ditolak dihantar ke emel ini">
+          <input className={inputCls} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="cth. nama@gmail.com" />
         </Field>
         <Field label="No. telefon (pilihan)">
           <input className={inputCls} value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" />

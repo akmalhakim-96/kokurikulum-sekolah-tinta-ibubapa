@@ -2,7 +2,7 @@
  * Panggilan Portal Ibu Bapa ke Apps Script (Google Sheet + Drive + semakan AI).
  * Apps Script yang sama dengan app utama kokurikulum-sekolah-tinta (apps-script/README.md bahagian 5).
  */
-import { getBackendUrl } from '../backendUrl';
+import { getBackendUrl, KOKU_API_URL } from '../backendUrl';
 import type { AchievementRow, DocumentAnalysis } from './types';
 import { currentToken, Session, SessionKind, SessionStudent, setSession } from './session';
 
@@ -71,6 +71,20 @@ export async function submitParentAchievement(row: AchievementRow, certificate: 
     letter,
     submittedBy,
   });
+}
+
+/** Minta sistem Kokurikulum menghantar emel "diterima". Hantaran sudah disimpan, jadi kegagalan di sini tidak menghalang apa-apa. */
+export async function notifySubmitted(id: string): Promise<boolean> {
+  try {
+    const res = await fetch(KOKU_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ aksi: 'maklumIbuBapa', data: { id } }),
+    });
+    return !!(await res.json()).ok;
+  } catch {
+    return false;
+  }
 }
 
 /** Minta Apps Script (SemakanAI.gs) membaca sijil + surat dengan Gemini. Kunci API hanya dalam skrip. */

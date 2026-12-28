@@ -14,6 +14,10 @@ try {
   // tiada window (ujian)
 }
 
+/** Sistem Kokurikulum (repo PAJSK2027new): menghantar emel status kepada ibu bapa. */
+export const KOKU_API_URL =
+  'https://script.google.com/macros/s/AKfycbwv8Y7ss8ZAGtNlOgEUyFb29d4pB9cLPXdtE8Qf3ooFReKFl6lf7KUCZ4CXvzJB8Ww6WQ/exec';
+
 export function getBackendUrl(): string {
   const fromEnv = (import.meta as any).env?.VITE_APPS_SCRIPT_URL as string | undefined;
   if (fromEnv) return fromEnv;

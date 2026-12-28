@@ -7,8 +7,9 @@ Laman untuk ibu bapa menghantar pencapaian luar sekolah anak (PAJSK):
 3. Fail disimpan ke **Google Drive** (folder bukti murid) dan butiran ke tab
    **PENCAPAIAN** dalam Google Sheet *PANGKALAN DATA KOKURIKULUM*
    (STATUS SEMAKAN = MENUNGGU). AI (Gemini dalam Apps Script) memberi andaian markah.
-4. **Penyelaras Kokurikulum** menyemak dan meluluskan di web utama
-   (`kokurikulum.sekolahtinta.my/#/semakan`). Rekod yang LULUS terus muncul di web
+4. **Admin** menyemak dan meluluskan di sistem Kokurikulum (`kokurikulum.sekolahtinta.my`,
+   Rekod PAJSK > Sijil Ibu Bapa, repo PAJSK2027new). Sistem itu juga menghantar emel status
+   (diterima, lulus, ditolak) ke emel yang diisi ibu bapa (lajur EMEL IBU BAPA). Rekod yang LULUS terus muncul di web
    utama kerana kedua-dua laman guna Sheet yang sama.
 
 Laman ini tidak menyimpan data sendiri. Semua melalui Apps Script dalam repo

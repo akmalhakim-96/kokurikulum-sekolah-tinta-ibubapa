@@ -181,13 +181,16 @@ describe('buildReviewSuggestion', () => {
 
 describe('validateRegistration', () => {
   it('menerima input lengkap', () => {
-    expect(validateRegistration({ studentId: 'TS1', parentName: 'Ali', relation: 'Bapa' })).toEqual([]);
+    expect(validateRegistration({ studentId: 'TS1', parentName: 'Ali', relation: 'Bapa', email: 'ali@contoh.com' })).toEqual([]);
   });
   it('memerlukan anak dipilih daripada senarai', () => {
-    expect(validateRegistration({ studentId: '', parentName: 'Ali', relation: 'Bapa' }).join(' ')).toMatch(/pilih anak/i);
+    expect(validateRegistration({ studentId: '', parentName: 'Ali', relation: 'Bapa', email: 'ali@contoh.com' }).join(' ')).toMatch(/pilih anak/i);
   });
   it('memerlukan nama dan hubungan', () => {
-    expect(validateRegistration({ studentId: 'TS1', parentName: ' ', relation: '' })).toHaveLength(2);
+    expect(validateRegistration({ studentId: 'TS1', parentName: ' ', relation: '', email: 'ali@contoh.com' })).toHaveLength(2);
+    for (const email of ['', 'ali', 'ali@contoh', 'a b@contoh.com', 'a@b.com,c@d.com']) {
+      expect(validateRegistration({ studentId: 'TS1', parentName: 'Ali', relation: 'Bapa', email }).join(' ')).toMatch(/emel/i);
+    }
   });
 });
 
