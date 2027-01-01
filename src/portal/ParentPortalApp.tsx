@@ -27,6 +27,7 @@ import {
   submitParentAchievement,
 } from './parentBackend';
 import { SessionStudent, useSession } from './session';
+import { Panduan } from './Panduan';
 import { Field, PortalShell, StatusBadge, inputCls } from './PortalShell';
 
 type Child = SessionStudent;
@@ -48,6 +49,7 @@ export const ParentPortalApp: React.FC = () => {
             </p>
           </div>
           <ChildLogin />
+          <Panduan halaman="masuk" />
         </div>
       ) : (
         <ParentHome students={session.students} />
@@ -98,6 +100,7 @@ const ParentHome: React.FC<{ students: Child[] }> = ({ students }) => {
 
   return (
     <div className="space-y-6">
+      <Panduan halaman="utama" siap={!loading} />
       <div className="flex items-center justify-end text-xs text-slate-500">
         <button onClick={load} className="flex items-center gap-1 font-bold text-blue-600">
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Muat semula
@@ -108,7 +111,7 @@ const ParentHome: React.FC<{ students: Child[] }> = ({ students }) => {
       <section className="bg-white rounded-3xl border border-slate-200 p-5 space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="font-black">Anak saya</h2>
-          <button onClick={() => setShowAdd(!showAdd)} className="flex items-center gap-1.5 text-xs font-bold text-blue-600">
+          <button data-tur="tambah-anak" onClick={() => setShowAdd(!showAdd)} className="flex items-center gap-1.5 text-xs font-bold text-blue-600">
             <UserPlus className="w-4 h-4" /> Tambah anak
           </button>
         </div>
@@ -127,6 +130,7 @@ const ParentHome: React.FC<{ students: Child[] }> = ({ students }) => {
                 <p className="text-xs text-slate-500">{c.kelas}</p>
               </div>
               <button
+                data-tur="hantar-pencapaian"
                 onClick={() => setSubmitFor(c)}
                 className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-2 rounded-xl"
               >
@@ -137,7 +141,7 @@ const ParentHome: React.FC<{ students: Child[] }> = ({ students }) => {
         </ul>
       </section>
 
-      <section className="bg-white rounded-3xl border border-slate-200 p-5 space-y-3">
+      <section data-tur="senarai-hantar" className="bg-white rounded-3xl border border-slate-200 p-5 space-y-3">
         <h2 className="font-black flex items-center gap-2">
           <Trophy className="w-4 h-4 text-amber-500" /> Pencapaian yang dihantar
         </h2>
@@ -227,7 +231,7 @@ const ChildLogin: React.FC<{ onDone?: () => void }> = ({ onDone }) => {
 
   return (
     <form onSubmit={submit} className="space-y-3">
-      <Field label="Nama anak" hint={picked ? undefined : 'Taip sekurang-kurangnya 3 huruf, kemudian pilih daripada senarai'}>
+      <Field tur="nama-anak" label="Nama anak" hint={picked ? undefined : 'Taip sekurang-kurangnya 3 huruf, kemudian pilih daripada senarai'}>
         {picked ? (
           <div className="flex items-center justify-between bg-white border border-emerald-300 rounded-xl px-3 py-2 text-sm">
             <span>
@@ -286,6 +290,7 @@ const ChildLogin: React.FC<{ onDone?: () => void }> = ({ onDone }) => {
           </button>
         )}
         <button
+          data-tur="sahkan"
           disabled={busy || !picked}
           className="flex items-center gap-1.5 bg-blue-600 text-white text-sm font-bold px-4 py-2 rounded-xl disabled:opacity-50"
         >
@@ -319,13 +324,14 @@ async function fileToDoc(file: File): Promise<PickedDoc> {
   };
 }
 
-const UploadBox: React.FC<{ title: string; hint: string; doc: PickedDoc | null; onPick: (f: File | null) => void }> = ({
+const UploadBox: React.FC<{ tur: string; title: string; hint: string; doc: PickedDoc | null; onPick: (f: File | null) => void }> = ({
+  tur,
   title,
   hint,
   doc,
   onPick,
 }) => (
-  <div className="border-2 border-dashed border-slate-300 rounded-2xl p-4">
+  <div data-tur={tur} className="border-2 border-dashed border-slate-300 rounded-2xl p-4">
     <label className="flex flex-col items-center gap-1.5 cursor-pointer text-sm text-slate-600 text-center">
       <Upload className="w-6 h-6 text-blue-600" />
       <span className="font-bold">{title}</span>
@@ -469,6 +475,7 @@ const SubmissionForm: React.FC<{ child: Child; onDone: () => void }> = ({ child,
 
   return (
     <form onSubmit={submit} className="bg-white rounded-3xl border border-slate-200 p-5 space-y-4">
+      <Panduan halaman="borang" />
       <div>
         <h2 className="font-black">Hantar pencapaian luar sekolah</h2>
         <p className="text-xs text-slate-500">
@@ -477,7 +484,7 @@ const SubmissionForm: React.FC<{ child: Child; onDone: () => void }> = ({ child,
       </div>
 
       <div className="grid sm:grid-cols-2 gap-3">
-        <Field label="Nama pertandingan / program" hint="Taip sama seperti pada sijil">
+        <Field tur="program" label="Nama pertandingan / program" hint="Taip sama seperti pada sijil">
           <input className={inputCls} value={activityName} onChange={(e) => setActivityName(e.target.value)} placeholder="cth. Kejohanan Catur Terbuka Selangor 2026" />
         </Field>
         <Field label="Penganjur">
@@ -486,7 +493,7 @@ const SubmissionForm: React.FC<{ child: Child; onDone: () => void }> = ({ child,
         <Field label="Tarikh">
           <input className={inputCls} type="date" max={today} value={eventDate} onChange={(e) => setEventDate(e.target.value)} />
         </Field>
-        <Field label="Peringkat">
+        <Field tur="peringkat" label="Peringkat">
           <select className={inputCls} value={participationLevel} onChange={(e) => setParticipationLevel(e.target.value as EventLevel)}>
             {EVENT_LEVELS.map((l) => (
               <option key={l}>{l}</option>
@@ -528,7 +535,7 @@ const SubmissionForm: React.FC<{ child: Child; onDone: () => void }> = ({ child,
             <option>PENJAGA</option>
           </select>
         </Field>
-        <Field label="Emel anda" hint="Status diterima, lulus atau ditolak dihantar ke emel ini">
+        <Field tur="emel" label="Emel anda" hint="Status diterima, lulus atau ditolak dihantar ke emel ini">
           <input className={inputCls} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="cth. nama@gmail.com" />
         </Field>
         <Field label="No. telefon (pilihan)">
@@ -537,8 +544,9 @@ const SubmissionForm: React.FC<{ child: Child; onDone: () => void }> = ({ child,
       </div>
 
       <div className="grid sm:grid-cols-2 gap-3">
-        <UploadBox title="1. Sijil penyertaan / pencapaian" hint="Gambar JPG/PNG atau PDF (had 8 MB)" doc={sijil} onPick={(f) => onPickFile(f, setSijil)} />
+        <UploadBox tur="sijil" title="1. Sijil penyertaan / pencapaian" hint="Gambar JPG/PNG atau PDF (had 8 MB)" doc={sijil} onPick={(f) => onPickFile(f, setSijil)} />
         <UploadBox
+          tur="surat"
           title="2. Surat PAJSK daripada penganjur"
           hint="Surat yang menyatakan peringkat penglibatan dan sama ada pencapaian dikira"
           doc={surat}
@@ -558,7 +566,7 @@ const SubmissionForm: React.FC<{ child: Child; onDone: () => void }> = ({ child,
         <button type="button" onClick={onDone} className="text-xs font-bold px-3 py-2 rounded-xl text-slate-600">
           Batal
         </button>
-        <button disabled={!!busy} className="bg-blue-600 text-white text-sm font-bold px-4 py-2 rounded-xl disabled:opacity-50">
+        <button data-tur="hantar" disabled={!!busy} className="bg-blue-600 text-white text-sm font-bold px-4 py-2 rounded-xl disabled:opacity-50">
           {busy === 'ai' ? 'Menyemak dokumen...' : busy === 'save' ? 'Menyimpan...' : 'Hantar untuk semakan'}
         </button>
       </div>

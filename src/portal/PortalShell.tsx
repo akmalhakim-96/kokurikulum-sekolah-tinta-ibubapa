@@ -1,6 +1,7 @@
 import React from 'react';
 import { LogOut } from 'lucide-react';
 import { SessionKind, signOut } from './session';
+import { ButangPanduan } from './Panduan';
 
 export const PortalShell: React.FC<{
   title: string;
@@ -19,8 +20,10 @@ export const PortalShell: React.FC<{
           <h1 className="font-black text-base sm:text-lg leading-tight">{title}</h1>
           <p className="text-[11px] text-slate-300">{subtitle}</p>
         </div>
+        <ButangPanduan />
         {signedIn && (
           <button
+            data-tur="log-keluar"
             onClick={() => signOut(signedIn)}
             className="flex items-center gap-1.5 text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-2 rounded-xl"
           >
@@ -36,8 +39,8 @@ export const PortalShell: React.FC<{
 export const inputCls =
   'w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white disabled:bg-slate-50';
 
-export const Field: React.FC<{ label: string; hint?: string; children: React.ReactNode }> = ({ label, hint, children }) => (
-  <label className="block">
+export const Field: React.FC<{ label: string; hint?: string; tur?: string; children: React.ReactNode }> = ({ label, hint, tur, children }) => (
+  <label className="block" data-tur={tur}>
     <span className="text-xs font-bold text-slate-600">{label}</span>
     <div className="mt-1">{children}</div>
     {hint && <span className="text-[11px] text-slate-400">{hint}</span>}
