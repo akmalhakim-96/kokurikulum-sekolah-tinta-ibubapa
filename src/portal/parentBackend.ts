@@ -4,11 +4,13 @@
  */
 import { getBackendUrl, KOKU_API_URL } from '../backendUrl';
 import type { AchievementRow, DocumentAnalysis } from './types';
+import { CUBA, jawabCuba } from './cuba';
 import { currentToken, Session, SessionKind, SessionStudent, setSession } from './session';
 
 export type Role = 'admin' | 'guru' | 'ibubapa' | 'open' | 'none';
 
 async function callApi<T = any>(kind: SessionKind, action: string, body: Record<string, unknown> = {}): Promise<T> {
+  if (CUBA) return (await jawabCuba(action, body)) as T;
   const url = getBackendUrl();
   if (!url) throw new Error('Sistem belum disambungkan ke Google Sheet. Sila hubungi pihak sekolah.');
   const idToken = currentToken(kind);
@@ -75,6 +77,7 @@ export async function submitParentAchievement(row: AchievementRow, certificate: 
 
 /** Minta sistem Kokurikulum menghantar emel "diterima". Hantaran sudah disimpan, jadi kegagalan di sini tidak menghalang apa-apa. */
 export async function notifySubmitted(id: string): Promise<boolean> {
+  if (CUBA) return true;
   try {
     const res = await fetch(KOKU_API_URL, {
       method: 'POST',

@@ -27,6 +27,7 @@ import {
   submitParentAchievement,
 } from './parentBackend';
 import { SessionStudent, useSession } from './session';
+import { CUBA, KP_CUBA, kunciCuba, luluskanCuba, ulangCuba } from './cuba';
 import { Panduan } from './Panduan';
 import { Field, PortalShell, StatusBadge, inputCls } from './PortalShell';
 
@@ -35,6 +36,24 @@ type Child = SessionStudent;
 export const ParentPortalApp: React.FC = () => {
   const session = useSession('parent');
   return (
+    <>
+    {CUBA && (
+      <div className="bg-[#FFC928] text-slate-950 text-sm">
+        <div className="max-w-4xl mx-auto px-4 py-2.5 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <p className="flex-1 min-w-[15rem]">
+            <b>Versi cubaan.</b> Tiada data atau emel sebenar dihantar. Cari nama <b>Contoh</b>, No. MyKid <b className="whitespace-nowrap">{KP_CUBA}</b>.
+          </p>
+          {session && (
+            <button type="button" onClick={luluskanCuba} className="font-bold bg-slate-950 text-white px-3 py-2 rounded-xl">
+              Anggap koordinator meluluskan
+            </button>
+          )}
+          <button type="button" onClick={ulangCuba} className="font-bold bg-white/60 px-3 py-2 rounded-xl">
+            Mula semula
+          </button>
+        </div>
+      </div>
+    )}
     <PortalShell
       title="Portal Ibu Bapa"
       subtitle="Hantar pencapaian luar sekolah anak untuk rekod kokurikulum (PAJSK)"
@@ -55,6 +74,7 @@ export const ParentPortalApp: React.FC = () => {
         <ParentHome students={session.students} />
       )}
     </PortalShell>
+    </>
   );
 };
 
@@ -81,6 +101,12 @@ const ParentHome: React.FC<{ students: Child[] }> = ({ students }) => {
   useEffect(() => {
     load();
   }, [load, idsKey]);
+
+  useEffect(() => {
+    if (!CUBA) return;
+    window.addEventListener('cuba-segar', load);
+    return () => window.removeEventListener('cuba-segar', load);
+  }, [load]);
 
   if (submitFor) {
     return (
@@ -366,10 +392,10 @@ const SubmissionForm: React.FC<{ child: Child; onDone: () => void }> = ({ child,
   const [achievement, setAchievement] = useState<AchievementPlace>('Penyertaan Sahaja');
   const [awardText, setAwardText] = useState('');
   const [description, setDescription] = useState('');
-  const [parentName, setParentName] = useState(() => localStorage.getItem('tinta_nama_ibubapa') || '');
-  const [relation, setRelation] = useState(() => localStorage.getItem('tinta_hubungan_ibubapa') || '');
-  const [phone, setPhone] = useState(() => localStorage.getItem('tinta_telefon_ibubapa') || '');
-  const [email, setEmail] = useState(() => localStorage.getItem('tinta_emel_ibubapa') || '');
+  const [parentName, setParentName] = useState(() => localStorage.getItem(kunciCuba('tinta_nama_ibubapa')) || '');
+  const [relation, setRelation] = useState(() => localStorage.getItem(kunciCuba('tinta_hubungan_ibubapa')) || '');
+  const [phone, setPhone] = useState(() => localStorage.getItem(kunciCuba('tinta_telefon_ibubapa')) || '');
+  const [email, setEmail] = useState(() => localStorage.getItem(kunciCuba('tinta_emel_ibubapa')) || '');
   const [sijil, setSijil] = useState<PickedDoc | null>(null);
   const [surat, setSurat] = useState<PickedDoc | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
@@ -437,10 +463,10 @@ const SubmissionForm: React.FC<{ child: Child; onDone: () => void }> = ({ child,
       const row = { ...buildSubmissionRow(claim, ai), 'EMEL IBU BAPA': email.trim() };
       const saved = await submitParentAchievement(row, strip(sijil), strip(surat), by);
       try {
-        localStorage.setItem('tinta_nama_ibubapa', parentName.trim());
-        localStorage.setItem('tinta_hubungan_ibubapa', relation);
-        localStorage.setItem('tinta_telefon_ibubapa', phone.trim());
-        localStorage.setItem('tinta_emel_ibubapa', email.trim());
+        localStorage.setItem(kunciCuba('tinta_nama_ibubapa'), parentName.trim());
+        localStorage.setItem(kunciCuba('tinta_hubungan_ibubapa'), relation);
+        localStorage.setItem(kunciCuba('tinta_telefon_ibubapa'), phone.trim());
+        localStorage.setItem(kunciCuba('tinta_emel_ibubapa'), email.trim());
       } catch {
         // abaikan
       }
@@ -462,7 +488,9 @@ const SubmissionForm: React.FC<{ child: Child; onDone: () => void }> = ({ child,
         </p>
         <p className="text-sm font-bold text-slate-700">Status: menunggu kelulusan</p>
         <p className="text-sm text-slate-500">
-          {done === 'emel'
+          {CUBA
+            ? 'Dalam web sebenar, emel pengesahan dihantar ke emel anda. Versi cubaan ini tidak menghantar emel.'
+            : done === 'emel'
             ? `Emel pengesahan dihantar ke ${email.trim()}. Keputusan lulus atau ditolak juga akan dihantar ke emel ini. Semak folder Spam jika tidak nampak.`
             : 'Emel pengesahan tidak dapat dihantar sekarang, tetapi pencapaian sudah disimpan. Semak status di portal ini.'}
         </p>

@@ -30,3 +30,7 @@ Laman ini tidak menyimpan data sendiri. Semua melalui Apps Script dalam repo
 
 `bun install`, `bun run dev`, `bun run test` (logik markah PAJSK dalam
 `src/portal/logic.ts`, salinan daripada app utama: ubah kedua-duanya bersama).
+
+## Mod cubaan
+
+Buka portal dengan `?cuba` pada hujung alamat. Data rekaan dalam `src/portal/cuba.ts`; tiada permintaan dihantar ke Apps Script, Sheet, Drive atau emel.

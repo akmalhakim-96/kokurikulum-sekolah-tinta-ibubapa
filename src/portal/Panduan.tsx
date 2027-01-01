@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CircleHelp } from 'lucide-react';
+import { kunciCuba } from './cuba';
 
 /**
  * Panduan langkah demi langkah untuk ibu bapa. Setiap langkah menyerlahkan satu elemen (data-tur="...").
@@ -41,7 +42,7 @@ const LANGKAH: Record<Halaman, { nama: string; langkah: Langkah[] }> = {
   },
 };
 
-const KUNCI = 'tinta_panduan_ibubapa';
+const KUNCI = kunciCuba('tinta_panduan_ibubapa');
 const baca = (): Record<string, number> => {
   try {
     return JSON.parse(localStorage.getItem(KUNCI) || '{}') || {};

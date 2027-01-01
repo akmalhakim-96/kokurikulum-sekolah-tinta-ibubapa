@@ -6,6 +6,7 @@
  * Token disimpan dalam localStorage pelayar ini sahaja.
  */
 import { useEffect, useState } from 'react';
+import { kunciCuba } from './cuba';
 
 export type SessionKind = 'parent' | 'coord' | 'guru';
 
@@ -24,7 +25,7 @@ export interface Session {
 }
 
 const KEY: Record<SessionKind, string> = {
-  parent: 'tinta_sesi_ibubapa',
+  parent: kunciCuba('tinta_sesi_ibubapa'),
   coord: 'tinta_sesi_penyelaras',
   guru: 'tinta_sesi_guru',
 };
