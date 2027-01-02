@@ -2,6 +2,7 @@ import React from 'react';
 import { LogOut } from 'lucide-react';
 import { SessionKind, signOut } from './session';
 import { ButangPanduan } from './Panduan';
+import logo from './logo-koko.png';
 
 export const PortalShell: React.FC<{
   title: string;
@@ -12,9 +13,7 @@ export const PortalShell: React.FC<{
   <div className="min-h-screen bg-[#F8FAFC] text-slate-800 font-sans">
     <header className="bg-[#0B1528] text-white">
       <div className="max-w-4xl mx-auto px-4 py-4 flex items-center gap-3">
-        <div className="w-10 h-10 rounded-full bg-white text-blue-950 flex items-center justify-center font-serif italic font-extrabold text-[13px] shrink-0">
-          tinta
-        </div>
+        <img src={logo} alt="Logo Kokurikulum Sekolah Tinta" className="w-11 h-11 rounded-full bg-white shrink-0" />
         <div className="flex-1 min-w-0">
           <p className="text-[11px] text-blue-300 font-bold uppercase tracking-widest truncate">Sekolah Tinta</p>
           <h1 className="font-black text-base sm:text-lg leading-tight">{title}</h1>
