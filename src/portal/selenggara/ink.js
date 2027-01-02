@@ -11,9 +11,16 @@ float v=f(u*1.4+s*2.1);
 vec3 col=mix(a,b,smoothstep(.32,.82,v));
 col=mix(col,c,k*smoothstep(.62,.86,s.x)*smoothstep(.45,.75,v));
 gl_FragColor=vec4(col,1.);}`;
-const DAKWAT=[0.02,0.075,0.17,0.07,0.33,0.66,0.98,0.8,0.16,0.35];
+export const WARNA_ASAL='#1254a8';
+/** Warna pilihan menjadi warna utama; warna gelap dan percikan emas diterbitkan. Warna terlalu cerah digelapkan supaya tulisan putih kekal jelas. */
+export function tona(hex){
+ let b=[1,3,5].map(i=>parseInt((/^#[0-9a-f]{6}$/i.test(hex||'')?hex:WARNA_ASAL).slice(i,i+2),16)/255);
+ const l=0.2126*b[0]+0.7152*b[1]+0.0722*b[2];if(l>0.34)b=b.map(v=>v*0.34/l);
+ return{gelap:'rgb('+b.map(v=>Math.round(v*0.24*255))+')',dakwat:[...b.map(v=>v*0.24),...b,0.98,0.8,0.16,0.35]};
+}
 /** Lukis pada kanvas. Pulangkan fungsi untuk berhenti. Tanpa WebGL, warna latar CSS kekal. */
-export function pasangInk(cv){
+export function pasangInk(cv,warna){
+ const DAKWAT=tona(warna).dakwat;
  const box=cv.parentElement,gl=cv.getContext('webgl',{antialias:false,depth:false,powerPreference:'low-power'});if(!gl)return()=>{};
  const buat=(jenis,src)=>{const s=gl.createShader(jenis);gl.shaderSource(s,src);gl.compileShader(s);return s};
  const p=gl.createProgram();gl.attachShader(p,buat(gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));gl.attachShader(p,buat(gl.FRAGMENT_SHADER,FRAG));gl.linkProgram(p);

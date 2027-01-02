@@ -1,7 +1,7 @@
 import { CSSProperties, ReactNode, useEffect, useRef, useState } from 'react';
 import { Lock } from 'lucide-react';
 import { Tutup } from './tutup';
-import { pasangInk } from './selenggara/ink.js';
+import { pasangInk, tona } from './selenggara/ink.js';
 import './selenggara/selenggara.css';
 import { KOKU_API_URL } from '../backendUrl';
 import logo from './logo-koko.png';
@@ -9,12 +9,13 @@ import logo from './logo-koko.png';
 /** Mod penyelenggaraan dihidupkan di web cikgu (Admin). Halaman di bawah disembunyikan, bukan dibuang. */
 export function Selenggara({ children }: { children: ReactNode }) {
   const [hidup, setHidup] = useState(false);
+  const [warna, setWarna] = useState('');
   useEffect(() => {
     if (new URLSearchParams(location.search).has('cuba')) return;
     const tanya = () =>
       fetch(KOKU_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ aksi: 'status' }) })
         .then((r) => r.json())
-        .then((j) => { if (j.ok) setHidup(!!j.data.selenggara); })
+        .then((j) => { if (j.ok) { setHidup(!!j.data.selenggara); setWarna(j.data.warna || ''); } })
         .catch(() => {});
     tanya();
     const t = setInterval(tanya, 60000);
@@ -22,7 +23,7 @@ export function Selenggara({ children }: { children: ReactNode }) {
   }, []);
   return (
     <>
-      {hidup && <Halaman />}
+      {hidup && <Halaman warna={warna} />}
       <Tutup.Provider value={hidup}>
         <div hidden={hidup}>{children}</div>
       </Tutup.Provider>
@@ -34,11 +35,11 @@ const TAJUK = 'Website sedang dikemas kini'.split(' ');
 const i = (n: number) => ({ '--i': n }) as CSSProperties;
 
 /** Sama seperti halaman di web cikgu. Admin masuk melalui web cikgu, di situ suisnya. */
-function Halaman() {
+function Halaman({ warna }: { warna: string }) {
   const kanvas = useRef<HTMLCanvasElement>(null);
-  useEffect(() => pasangInk(kanvas.current!), []);
+  useEffect(() => pasangInk(kanvas.current!, warna), [warna]);
   return (
-    <div className="kk-selenggara" role="main">
+    <div className="kk-selenggara" role="main" style={{ background: tona(warna).gelap }}>
       <canvas ref={kanvas} aria-hidden="true" />
       <div className="tengah">
         <div className="pentas">
