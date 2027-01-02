@@ -30,3 +30,13 @@
 .kk-selenggara h1 .w>span{display:inline-block;animation:sl-huruf .95s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--i)*38ms + .08s)}
 @keyframes sl-huruf{from{opacity:0;transform:translateY(.7em) rotate(9deg)}}
 @media(prefers-reduced-motion:reduce){.kk-selenggara *{animation:none!important}}
+.kk-selenggara .pintu{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(340px,100%);color:#fff}
+.kk-selenggara .pintu p{margin:0;font-size:14px;font-weight:600;color:#d3e2f4}
+.kk-selenggara .pintu form{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:100%}
+.kk-selenggara .pintu input{flex:1 1 200px;min-width:0;min-height:48px;padding:0 16px;border:0;border-radius:14px;background:#fff;color:#082036;font:600 16px/1 KkFigtree,sans-serif}
+.kk-selenggara .pintu input::placeholder{color:#5b6b80}
+.kk-selenggara .pintu input:focus-visible{outline:3px solid #ffc928;outline-offset:3px}
+.kk-selenggara .bawah .pintu button.masuk{background:#ffc928;color:#082036}
+.kk-selenggara .bawah .pintu button:disabled{opacity:.6;cursor:default}
+.kk-selenggara .bawah .pintu button.pautan{min-height:40px;padding:0 8px;background:none;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+.kk-selenggara .pintu em{font-style:normal;max-width:36ch;font-size:14px;font-weight:600;color:#ffd9d4}
