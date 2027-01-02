@@ -10,7 +10,7 @@ export const PortalShell: React.FC<{
   signedIn: SessionKind | null;
   children: React.ReactNode;
 }> = ({ title, subtitle, signedIn, children }) => (
-  <div className="min-h-screen bg-[#F8FAFC] text-slate-800 font-sans">
+  <div data-sedia className="min-h-screen bg-[#F8FAFC] text-slate-800 font-sans">
     <header className="bg-[#0B1528] text-white">
       <div className="max-w-4xl mx-auto px-4 py-4 flex items-center gap-3">
         <img src={logo} alt="Logo Kokurikulum Sekolah Tinta" className="w-11 h-11 rounded-full bg-white shrink-0" />

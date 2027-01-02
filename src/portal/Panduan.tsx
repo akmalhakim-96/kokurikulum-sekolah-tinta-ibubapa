@@ -220,8 +220,17 @@ export const Panduan: React.FC<{ halaman: Halaman; siap?: boolean }> = ({ halama
   }, [halaman]);
   useEffect(() => {
     if (!siap || baca()[halaman]) return;
-    const t = setTimeout(() => setBuka(true), 700);
-    return () => clearTimeout(t);
+    // Tunggu pembuka logo selesai dahulu
+    let t = 0;
+    let batal = false;
+    const pembuka = (window as unknown as { pembuka?: Promise<void> }).pembuka;
+    Promise.resolve(pembuka).then(() => {
+      if (!batal) t = window.setTimeout(() => setBuka(true), pembuka ? 1000 : 700);
+    });
+    return () => {
+      batal = true;
+      clearTimeout(t);
+    };
   }, [halaman, siap]);
   const tamat = () => {
     setBuka(false);

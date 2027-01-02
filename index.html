@@ -12,6 +12,55 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   </head>
   <body class="antialiased">
+<div id="pembuka" aria-hidden="true">
+<style>
+#pembuka{position:fixed;inset:0;z-index:9999;overflow:hidden;background:#EDF5FB;display:grid;place-items:center}
+#pembuka .kolam{position:absolute;left:50%;top:50%;width:240vmax;height:240vmax;margin:-120vmax;border-radius:50%;background:#082036;transform:scale(0);animation:pb-kembang .95s cubic-bezier(.6,0,.15,1) .46s forwards}
+#pembuka .kolam.satu{background:#1E6FAC;animation-delay:.36s}
+#pembuka .titis{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px;border-radius:4px 50% 50% 50%;background:#FFC928;transform:translateY(-62vh) rotate(45deg);animation:pb-jatuh .42s cubic-bezier(.5,0,.9,.5) forwards}
+#pembuka .percik{position:absolute;left:50%;top:50%;width:0;height:0}
+#pembuka .percik i{position:absolute;width:var(--s);height:var(--s);margin:calc(var(--s)/-2);border-radius:50%;background:#FFC928;opacity:0;animation:pb-percik .8s cubic-bezier(.1,.7,.3,1) .4s}
+#pembuka .isi{position:relative;text-align:center;color:#fff}
+/* logo beranimasi selagi data belum siap: terapung, dan gelang dakwat merebak daripadanya */
+.logo-hidup{position:relative;width:148px;height:148px;margin:0 auto}
+.logo-hidup img{position:relative;display:block;width:100%;height:100%;object-fit:contain;border-radius:50%;background:#fff;animation:pb-apung 2.4s ease-in-out 1.75s infinite}
+.logo-hidup i{position:absolute;inset:0;border-radius:50%;border:3px solid #4593CB;opacity:0;animation:pb-gelang 2.4s cubic-bezier(.2,.6,.4,1) 1.75s infinite}
+.logo-hidup i+i{border-color:#FFC928;animation-delay:2.95s}
+#pembuka .logo-hidup{animation:pb-logo 1s cubic-bezier(.2,1.5,.4,1) .72s backwards}
+@keyframes pb-apung{50%{transform:translateY(-9px) scale(1.035)}}
+@keyframes pb-gelang{0%{opacity:.85;transform:scale(.96)}100%{opacity:0;transform:scale(1.85)}}
+#pembuka p{margin:20px 0 0;font:800 clamp(30px,7.6vw,64px)/1.05 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:-.025em;overflow:hidden;padding:.12em .1em;white-space:nowrap}
+#pembuka p span{display:inline-block;white-space:pre;animation:pb-huruf .8s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(var(--i)*32ms + .9s)}
+#pembuka p .emas{color:#FFC928}
+/* halaman menunggu di belakang sehingga dakwat surut */
+html.pembuka #root *{animation-play-state:paused!important}
+@keyframes pb-kembang{to{transform:scale(1)}}
+@keyframes pb-jatuh{85%{opacity:1;transform:translateY(-4vh) rotate(45deg)}to{opacity:0;transform:translateY(0) rotate(45deg) scale(1.6,.6)}}
+@keyframes pb-percik{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.3)}}
+@keyframes pb-logo{from{opacity:0;transform:scale(.2) rotate(-50deg)}}
+@keyframes pb-huruf{from{transform:translateY(1.25em)}}
+@media(prefers-reduced-motion:reduce){#pembuka{display:none}.logo-hidup *{animation:none!important}}
+</style>
+<b class="kolam satu"></b><b class="kolam"></b><b class="titis"></b><div class="percik"></div>
+<div class="isi"><div class="logo-hidup"><i></i><i></i><img src="./ikon-192.png" alt=""></div><p></p></div>
+</div>
+<script>
+// Pembuka, sama seperti web cikgu dan Duty Master: titisan tinta jatuh dan merebak, logo muncul, kemudian dakwat surut ke logo halaman.
+(function(){
+var el=document.getElementById('pembuka'),H=document.documentElement;
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)return void el.remove();
+var p=el.querySelector('p'),n=0;[['Kokurikulum ',''],['2027','emas']].forEach(function(b){b[0].split('').forEach(function(c){var s=document.createElement('span');s.textContent=c;s.className=b[1];s.style.setProperty('--i',n++);p.append(s)})});
+for(var i=0;i<11;i++){var a=i/11*6.28+.3,d=70+(i*47%90),x=document.createElement('i');x.style.cssText='--s:'+(8+i*5%15)+'px;--x:'+(Math.cos(a)*d|0)+'px;--y:'+(Math.sin(a)*d*.8|0)+'px';el.querySelector('.percik').append(x)}
+H.classList.add('pembuka');var buka;window.pembuka=new Promise(function(r){buka=r});
+var t0=performance.now(),surut=function(){
+ var l=[].filter.call(document.querySelectorAll('#root img[alt^="Logo"]'),function(m){return m.getBoundingClientRect().width})[0],b=l&&l.getBoundingClientRect(),x=b?b.left+b.width/2:innerWidth/2,y=b?b.top+b.height/2:0;
+ H.classList.remove('pembuka');window.pembuka=null;buka();el.style.pointerEvents='none';
+ el.querySelector('.isi').animate([{opacity:1},{opacity:0,transform:'scale(.86)'}],{duration:320,easing:'ease-in',fill:'forwards'});
+ el.animate([{clipPath:'circle(150vmax at '+x+'px '+y+'px)'},{clipPath:'circle(0px at '+x+'px '+y+'px)'}],{duration:850,easing:'cubic-bezier(.65,0,.2,1)',fill:'forwards'});
+ setTimeout(function(){el.remove()},900)};
+(function tengok(){var j=performance.now()-t0;if(j>60000||j>2300&&document.querySelector('[data-sedia]'))surut();else setTimeout(tengok,60)})();
+})()
+</script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

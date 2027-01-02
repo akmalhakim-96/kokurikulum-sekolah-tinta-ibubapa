@@ -7,14 +7,20 @@ import { KOKU_API_URL } from '../backendUrl';
 import logo from './logo-koko.png';
 
 const KUNCI = 'tinta_admin_selenggara';
+const INGAT = 'tinta_selenggara';
+const lama = (): { selenggara?: boolean; warna?: string } | null => {
+  try { return JSON.parse(localStorage.getItem(INGAT) || 'null'); } catch { return null; }
+};
 
 /** Mod penyelenggaraan dihidupkan di web cikgu (Admin). Halaman di bawah disembunyikan, bukan dibuang. */
 export function Selenggara({ children }: { children: ReactNode }) {
-  const [hidup, setHidup] = useState(false);
-  const [warna, setWarna] = useState('');
+  // null = belum tahu. Portal menunggu jawapan sebelum dipaparkan, supaya ia tidak terbuka seketika semasa penyelenggaraan.
+  const [hidup, setHidup] = useState<boolean | null>(() => (new URLSearchParams(location.search).has('cuba') ? false : lama()?.selenggara ? true : null));
+  const [warna, setWarna] = useState<string>(() => lama()?.warna || '');
   // Admin yang sudah memasukkan kata laluan boleh melihat portal walaupun ia ditutup (tab ini sahaja)
   const [admin, setAdmin] = useState(() => sessionStorage.getItem(KUNCI) === '1');
-  const tutup = hidup && !admin;
+  const tutup = hidup === true && !admin;
+  const tunggu = hidup === null && !admin;
   const tandaAdmin = (v: boolean) => {
     if (v) sessionStorage.setItem(KUNCI, '1');
     else sessionStorage.removeItem(KUNCI);
@@ -25,15 +31,26 @@ export function Selenggara({ children }: { children: ReactNode }) {
     const tanya = () =>
       fetch(KOKU_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ aksi: 'status' }) })
         .then((r) => r.json())
-        .then((j) => { if (j.ok) { setHidup(!!j.data.selenggara); setWarna(j.data.warna || ''); } })
-        .catch(() => {});
+        .then((j) => {
+          if (!j.ok) return;
+          setHidup(!!j.data.selenggara);
+          setWarna(j.data.warna || '');
+          try { localStorage.setItem(INGAT, JSON.stringify(j.data)); } catch { /* mod peribadi */ }
+        })
+        .catch(() => setHidup((x) => x ?? false));
     tanya();
     const t = setInterval(tanya, 60000);
-    return () => clearInterval(t);
+    const had = setTimeout(() => setHidup((x) => x ?? false), 6000); // sistem lambat: jangan tahan portal selamanya
+    return () => { clearInterval(t); clearTimeout(had); };
   }, []);
   return (
     <>
       {tutup && <Halaman warna={warna} masuk={() => tandaAdmin(true)} />}
+      {tunggu && (
+        <div className="kk-selenggara" role="status" aria-label="Memuatkan">
+          <div className="tengah"><img src={logo} alt="" className="w-28 h-28 rounded-full bg-white animate-pulse" /></div>
+        </div>
+      )}
       {hidup && admin && (
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 bg-rose-700 text-white text-xs font-bold text-center px-3 py-2">
           <span>MOD PENYELENGGARAAN HIDUP: anda melihat sebagai admin.</span>
@@ -41,8 +58,8 @@ export function Selenggara({ children }: { children: ReactNode }) {
           <button type="button" onClick={() => tandaAdmin(false)} className="underline underline-offset-2 cursor-pointer">Keluar</button>
         </div>
       )}
-      <Tutup.Provider value={tutup}>
-        <div hidden={tutup}>{children}</div>
+      <Tutup.Provider value={tutup || tunggu}>
+        <div hidden={tutup || tunggu}>{children}</div>
       </Tutup.Provider>
     </>
   );
@@ -87,7 +104,7 @@ function Halaman({ warna, masuk }: { warna: string; masuk: () => void }) {
   const kanvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => pasangInk(kanvas.current!, warna), [warna]);
   return (
-    <div className="kk-selenggara" role="main" style={{ background: tona(warna).gelap }}>
+    <div data-sedia className="kk-selenggara" role="main" style={{ background: tona(warna).gelap }}>
       <canvas ref={kanvas} aria-hidden="true" />
       <div className="tengah">
         <div className="pentas">
