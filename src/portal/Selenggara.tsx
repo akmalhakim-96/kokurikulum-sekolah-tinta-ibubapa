@@ -1,4 +1,7 @@
-import { ReactNode, useEffect, useState } from 'react';
+import { CSSProperties, ReactNode, useEffect, useRef, useState } from 'react';
+import { Lock } from 'lucide-react';
+import { pasangInk } from './selenggara/ink.js';
+import './selenggara/selenggara.css';
 import { KOKU_API_URL } from '../backendUrl';
 import logo from './logo-koko.png';
 
@@ -18,21 +21,46 @@ export function Selenggara({ children }: { children: ReactNode }) {
   }, []);
   return (
     <>
-      {hidup && (
-        <div className="kk-selenggara" role="main">
-          <div className="pentas">
-            {[0, 1, 2].map((i) => <i key={i} className="riak" style={{ animationDelay: `${1.4 + i * 0.22}s` }} />)}
-            <div className="logo">
-              <img src={logo} alt="Logo sekolah" className="gelang" />
-              <img src={logo} alt="" className="pusat" />
-            </div>
-            <b className="titis" />
-          </div>
-          <h1>Website sedang dikemas kini</h1>
-          <p>Portal ibu bapa akan kembali sebentar lagi. Biarkan halaman ini terbuka, ia akan bertukar sendiri bila siap.</p>
-        </div>
-      )}
+      {hidup && <Halaman />}
       <div hidden={hidup}>{children}</div>
     </>
+  );
+}
+
+const TAJUK = 'Website sedang dikemas kini'.split(' ');
+const i = (n: number) => ({ '--i': n }) as CSSProperties;
+
+/** Sama seperti halaman di web cikgu. Admin masuk melalui web cikgu, di situ suisnya. */
+function Halaman() {
+  const kanvas = useRef<HTMLCanvasElement>(null);
+  useEffect(() => pasangInk(kanvas.current!), []);
+  return (
+    <div className="kk-selenggara" role="main">
+      <canvas ref={kanvas} aria-hidden="true" />
+      <div className="tengah">
+        <div className="pentas">
+          {[0, 1, 2].map((n) => <i key={n} className="riak" style={i(n)} />)}
+          <div className="logo">
+            <img src={logo} alt="Logo sekolah" className="gelang" />
+            <img src={logo} alt="" className="pusat" />
+          </div>
+          <b className="titis" />
+        </div>
+        <h1>
+          {TAJUK.flatMap((w, a) => [
+            <span key={a} className="w">{[...w].map((c, k) => <span key={k} style={i(TAJUK.slice(0, a).join(' ').length + k)}>{c}</span>)}</span>,
+            a < TAJUK.length - 1 ? ' ' : null,
+          ])}
+        </h1>
+        <p>Portal ibu bapa akan kembali sebentar lagi. Biarkan halaman ini terbuka, ia akan bertukar sendiri bila siap.</p>
+      </div>
+      <div className="bawah">
+        <a href="https://kokurikulum.sekolahtinta.my/">
+          <Lock size={16} aria-hidden />
+          Admin
+        </a>
+        <small>Hak terpelihara SIR AKMAL</small>
+      </div>
+    </div>
   );
 }
