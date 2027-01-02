@@ -1,5 +1,6 @@
 import { CSSProperties, ReactNode, useEffect, useRef, useState } from 'react';
 import { Lock } from 'lucide-react';
+import { Tutup } from './tutup';
 import { pasangInk } from './selenggara/ink.js';
 import './selenggara/selenggara.css';
 import { KOKU_API_URL } from '../backendUrl';
@@ -22,7 +23,9 @@ export function Selenggara({ children }: { children: ReactNode }) {
   return (
     <>
       {hidup && <Halaman />}
-      <div hidden={hidup}>{children}</div>
+      <Tutup.Provider value={hidup}>
+        <div hidden={hidup}>{children}</div>
+      </Tutup.Provider>
     </>
   );
 }

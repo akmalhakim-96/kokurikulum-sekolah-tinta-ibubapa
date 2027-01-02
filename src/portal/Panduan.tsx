@@ -1,7 +1,8 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CircleHelp } from 'lucide-react';
 import { kunciCuba } from './cuba';
+import { Tutup } from './tutup';
 
 /**
  * Panduan langkah demi langkah untuk ibu bapa. Setiap langkah menyerlahkan satu elemen (data-tur="...").
@@ -207,6 +208,7 @@ const Kad: React.FC<{ halaman: Halaman; tamat: () => void }> = ({ halaman, tamat
 /** Letak dalam setiap halaman. siap = data halaman sudah dimuatkan. */
 export const Panduan: React.FC<{ halaman: Halaman; siap?: boolean }> = ({ halaman, siap = true }) => {
   const [buka, setBuka] = useState(false);
+  const tutup = useContext(Tutup);
   useEffect(() => {
     document.body.dataset.panduan = halaman;
     const f = () => setBuka(true);
@@ -229,7 +231,7 @@ export const Panduan: React.FC<{ halaman: Halaman; siap?: boolean }> = ({ halama
       // mod peribadi: panduan akan keluar semula
     }
   };
-  return buka ? <Kad halaman={halaman} tamat={tamat} /> : null;
+  return buka && !tutup ? <Kad halaman={halaman} tamat={tamat} /> : null;
 };
 
 export const ButangPanduan: React.FC = () => (
